@@ -1,11 +1,28 @@
-<div align="center">
+# Personal Portfolio & Projects
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A minimalist, static personal portfolio built with **React**, **TypeScript**, **Tailwind CSS**, and **Vite**, pre-configured for zero-setup hosting on **GitHub Pages**.
 
-  <h1>Built with AI Studio</h2>
+## Deploying to GitHub Pages
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+1. Push this repository to GitHub (either `<your-username>.github.io` or any project repository name).
+2. In your GitHub repository, open **Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Every push to the `main` branch automatically builds the static site and publishes `./dist` via `.github/workflows/deploy.yml`.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Customizing Your Content
 
-</div>
+- **Quick preview edits**: Open the **Customize portfolio** link in the site footer to edit your profile details or add/remove projects directly in the browser, then click **Export JSON**.
+- **Permanent repo updates**: Edit `src/data/portfolioData.ts` directly and push to `main`.
+
+## Local Development
+
+```bash
+npm install
+npm run dev
+npm run build
+```
+
+## GitHub Pages Compatibility
+
+- `vite.config.ts` uses `base: './'` so bundled scripts, styles, and images resolve correctly on both root domains and repository subpaths.
+- `public/.nojekyll` disables Jekyll processing on GitHub Pages.
