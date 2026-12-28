@@ -3,16 +3,17 @@ import { Menu, X } from 'lucide-react';
 
 interface HeaderProps {
   ownerName: string;
+  activeSection?: string;
 }
 
 const NAV_LINKS = [
-  { href: '#work', label: 'Work' },
-  { href: '#about', label: 'About' },
-  { href: '#experience', label: 'Experience' },
-  { href: '#writing', label: 'Writing' },
+  { href: '#work', id: 'work', label: 'Work' },
+  { href: '#about', id: 'about', label: 'About' },
+  { href: '#experience', id: 'experience', label: 'Experience' },
+  { href: '#writing', id: 'writing', label: 'Writing' },
 ] as const;
 
-export function Header({ ownerName }: HeaderProps) {
+export function Header({ ownerName, activeSection = '' }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -29,15 +30,23 @@ export function Header({ ownerName }: HeaderProps) {
           aria-label="Primary navigation"
           className="hidden md:flex items-center gap-7 text-sm font-medium text-[#52525B]"
         >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#2563EB]/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) => {
+            const isActive = activeSection === link.id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'true' : undefined}
+                className={`whitespace-nowrap shrink-0 transition-colors duration-150 hover:text-[#111111] hover:underline underline-offset-4 decoration-[#2563EB]/70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB] ${
+                  isActive
+                    ? 'text-[#111111] underline decoration-[#2563EB] underline-offset-4'
+                    : ''
+                }`}
+              >
+                {link.label}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-3 shrink-0">

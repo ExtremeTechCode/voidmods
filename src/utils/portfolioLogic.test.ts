@@ -2,14 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildMailtoHref,
+  buildShareHash,
+  createExperienceFromInput,
   createProjectFromInput,
   filterAndSortProjects,
   getAdjacentProjectId,
   getProjectCategories,
+  normalizeCustomDomain,
+  parseHashRoute,
   parseStoredPortfolio,
   sanitizeExternalUrl,
   slugifyTitle,
+  updateProjectInList,
   validateContactForm,
+  validateExperienceInput,
   validateProjectInput,
 } from './portfolioLogic';
 import type { PortfolioData, ProjectItem } from '../types/portfolio';
@@ -239,4 +245,75 @@ test('parseStoredPortfolio falls back cleanly on corrupt JSON', () => {
     fallback
   );
   assert.equal(custom.profile.name, 'Updated Name');
+});
+
+test('parseHashRoute and buildShareHash round-trip deep links cleanly', () => {
+  assert.deepEqual(parseHashRoute(buildShareHash('project', 'meridian-ledger')), {
+    type: 'project',
+    id: 'meridian-ledger',
+  });
+  assert.deepEqual(parseHashRoute(buildShareHash('article', 'static-sites-last')), {
+    type: 'article',
+    id: 'static-sites-last',
+  });
+  assert.deepEqual(parseHashRoute('#resume'), { type: 'resume' });
+  assert.equal(parseHashRoute('#work'), null);
+  assert.equal(parseHashRoute(''), null);
+});
+
+test('updateProjectInList updates target project while preserving other metadata', () => {
+  const updated = updateProjectInList(sampleProjects, 'meridian-ledger', {
+    title: 'Meridian Ledger Pro',
+    category: 'Systems',
+    year: '2026',
+    role: 'Principal Engineer',
+    summary: 'Updated multi-currency workspace for studios.',
+    description: 'Expanded case study description.',
+    stackText: 'React, Go, PostgreSQL',
+    repoUrl: 'https://github.com/example/meridian-pro',
+    liveUrl: 'https://example.com/pro',
+    featured: true,
+  });
+  const target = updated.find((p) => p.id === 'meridian-ledger')!;
+  assert.equal(target.title, 'Meridian Ledger Pro');
+  assert.equal(target.category, 'Systems');
+  assert.deepEqual(target.stack, ['React', 'Go', 'PostgreSQL']);
+  assert.equal(target.imageKey, 'ledger');
+  assert.deepEqual(target.outcomes, [{ label: 'Adoption', value: '42 studios' }]);
+});
+
+test('validateExperienceInput and createExperienceFromInput enforce rules and unique IDs', () => {
+  const invalid = validateExperienceInput({
+    period: '24',
+    role: 'A',
+    company: '',
+    location: '',
+    summary: 'short',
+  });
+  assert.equal(invalid.isValid, false);
+  assert.ok(invalid.errors.period);
+  assert.ok(invalid.errors.role);
+  assert.ok(invalid.errors.company);
+  assert.ok(invalid.errors.summary);
+
+  const created = createExperienceFromInput(
+    {
+      period: '2025 — Present',
+      role: 'Staff Engineer',
+      company: 'Studio North',
+      location: '',
+      summary: 'Led frontend architecture and reliability improvements across core web apps.',
+    },
+    ['exp-studio-north']
+  );
+  assert.equal(created.id, 'exp-studio-north-2');
+  assert.equal(created.location, 'Remote');
+});
+
+test('normalizeCustomDomain cleans protocols/paths and rejects invalid domains', () => {
+  assert.equal(normalizeCustomDomain('https://Voidstash.com/projects'), 'voidstash.com');
+  assert.equal(normalizeCustomDomain('  www.voidstash.com.  '), 'www.voidstash.com');
+  assert.equal(normalizeCustomDomain('http://localhost:3000'), null);
+  assert.equal(normalizeCustomDomain('not a domain'), null);
+  assert.equal(normalizeCustomDomain(''), null);
 });

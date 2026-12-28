@@ -1,25 +1,25 @@
 import type { PortfolioData } from '../types/portfolio';
 
-export const PORTFOLIO_STORAGE_KEY = 'sanu_portfolio_data_v1';
-export const SENT_MESSAGES_STORAGE_KEY = 'sanu_portfolio_messages_v1';
+export const PORTFOLIO_STORAGE_KEY = 'voidstash_portfolio_data_v1';
+export const SENT_MESSAGES_STORAGE_KEY = 'voidstash_portfolio_messages_v1';
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   profile: {
-    name: 'Sanu Yugeeth',
+    name: 'Voidstash',
     kicker: 'Software Engineer · Product Builder · Colombo & Remote',
     headline: 'Building thoughtful software and resilient web systems.',
-    lead: 'I design and engineer fast, accessible interfaces paired with reliable backend infrastructure—turning complex workflows into calm, durable tools people enjoy using every day.',
+    lead: 'Voidstash is the personal portfolio and project archive where I share fast, accessible interfaces, backend infrastructure, and open-source tools built for everyday use.',
     aboutHeading: 'Engineering with editorial clarity and pragmatic discipline.',
     aboutParagraphs: [
       'Over the past six years I have worked across product teams and independent open-source projects, moving comfortably between frontend craft, distributed systems, and interface architecture.',
       'I care deeply about software that stays maintainable years after launch: readable type systems, predictable state models, restrained interfaces, and measurable speed on everyday devices.',
-      'This site is statically built with React, TypeScript, and Vite and pre-configured for zero-friction hosting on GitHub Pages. You can customize any detail right from the editor in the footer.',
+      'Voidstash is statically built with React, TypeScript, and Vite and pre-configured for free hosting on GitHub Pages with optional custom domain support. You can customize any detail right from the editor in the footer.',
     ],
     email: 'sanuyugeeth@gmail.com',
     location: 'Colombo, Sri Lanka · UTC+5:30',
     githubUrl: 'https://github.com/sanuyugeeth',
     linkedinUrl: 'https://www.linkedin.com/in/sanuyugeeth',
-    siteUrl: 'https://sanuyugeeth.github.io',
+    siteUrl: 'https://sanuyugeeth.github.io/voidstash',
     availability: 'Available for select freelance work & engineering roles',
   },
   metrics: [

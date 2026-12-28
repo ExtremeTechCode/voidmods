@@ -288,3 +288,140 @@ export function parseStoredPortfolio(
     return fallback;
   }
 }
+
+export type HashRoute =
+  | { type: 'project'; id: string }
+  | { type: 'article'; id: string }
+  | { type: 'resume' }
+  | null;
+
+export function parseHashRoute(hash: string): HashRoute {
+  const cleaned = hash.trim().replace(/^#\/?/, '');
+  if (!cleaned) {
+    return null;
+  }
+  if (cleaned === 'resume') {
+    return { type: 'resume' };
+  }
+  if (cleaned.startsWith('project/')) {
+    const id = decodeURIComponent(cleaned.slice('project/'.length)).trim();
+    return id ? { type: 'project', id } : null;
+  }
+  if (cleaned.startsWith('article/')) {
+    const id = decodeURIComponent(cleaned.slice('article/'.length)).trim();
+    return id ? { type: 'article', id } : null;
+  }
+  return null;
+}
+
+export function buildShareHash(
+  type: 'project' | 'article',
+  id: string
+): string {
+  return `#${type}/${encodeURIComponent(id.trim())}`;
+}
+
+export function updateProjectInList(
+  projects: ProjectItem[],
+  id: string,
+  input: CustomProjectInput
+): ProjectItem[] {
+  const stack = input.stackText
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return projects.map((project) => {
+    if (project.id !== id) {
+      return project;
+    }
+    return {
+      ...project,
+      title: input.title.trim(),
+      category: input.category,
+      year: Number(input.year),
+      role: input.role.trim(),
+      summary: input.summary.trim(),
+      description: input.description.trim() || input.summary.trim(),
+      stack: stack.length > 0 ? stack : ['TypeScript'],
+      repoUrl: sanitizeExternalUrl(input.repoUrl) ?? '',
+      liveUrl: sanitizeExternalUrl(input.liveUrl) ?? '',
+      featured: input.featured,
+    };
+  });
+}
+
+export interface ExperienceFormInput {
+  period: string;
+  role: string;
+  company: string;
+  location: string;
+  summary: string;
+}
+
+export function validateExperienceInput(input: ExperienceFormInput): {
+  isValid: boolean;
+  errors: Record<string, string>;
+} {
+  const errors: Record<string, string> = {};
+  if (input.period.trim().length < 4) {
+    errors.period = 'Enter a year or range (e.g. 2023 — Present).';
+  }
+  if (input.role.trim().length < 2) {
+    errors.role = 'Enter a job title or role.';
+  }
+  if (input.company.trim().length < 2) {
+    errors.company = 'Enter a company or organization.';
+  }
+  if (input.summary.trim().length < 10) {
+    errors.summary = 'Write a brief summary (at least 10 characters).';
+  }
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
+
+export function createExperienceFromInput(
+  input: ExperienceFormInput,
+  existingIds: string[]
+): {
+  id: string;
+  period: string;
+  role: string;
+  company: string;
+  location: string;
+  summary: string;
+} {
+  const baseSlug = `exp-${slugifyTitle(input.company) || 'role'}`;
+  let candidate = baseSlug;
+  let counter = 2;
+  const idSet = new Set(existingIds);
+  while (idSet.has(candidate)) {
+    candidate = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+  return {
+    id: candidate,
+    period: input.period.trim(),
+    role: input.role.trim(),
+    company: input.company.trim(),
+    location: input.location.trim() || 'Remote',
+    summary: input.summary.trim(),
+  };
+}
+
+export function normalizeCustomDomain(raw: string): string | null {
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/\/.*$/, '')
+    .replace(/\.$/, '');
+  if (!cleaned) {
+    return null;
+  }
+  const hostnamePattern =
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/;
+  return hostnamePattern.test(cleaned) ? cleaned : null;
+}

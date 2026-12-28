@@ -20,9 +20,11 @@ import {
 } from './data/portfolioData';
 import { HERO_IMAGE } from './data/portfolioImages';
 import {
+  buildShareHash,
   filterAndSortProjects,
   getAdjacentProjectId,
   getProjectCategories,
+  parseHashRoute,
   parseStoredPortfolio,
 } from './utils/portfolioLogic';
 import type {
@@ -67,6 +69,7 @@ export default function App() {
   const [data, setData] = useState<PortfolioData>(loadInitialPortfolio);
   const [sentMessages, setSentMessages] = useState<SentMessageRecord[]>(loadInitialMessages);
   const [heroImageFailed, setHeroImageFailed] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('');
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -81,6 +84,96 @@ export default function App() {
   useEffect(() => {
     document.title = `${data.profile.name} — Portfolio & Projects`;
   }, [data.profile.name]);
+
+  // Sync URL hash deep links (#project/<id>, #article/<id>, #resume)
+  useEffect(() => {
+    const applyHashRoute = () => {
+      const route = parseHashRoute(window.location.hash);
+      if (!route) {
+        return;
+      }
+      if (route.type === 'resume') {
+        setActiveProjectId(null);
+        setActiveArticle(null);
+        setResumeOpen(true);
+      } else if (route.type === 'project') {
+        const match = data.projects.find((item) => item.id === route.id);
+        if (match) {
+          setActiveArticle(null);
+          setResumeOpen(false);
+          setActiveProjectId(match.id);
+        }
+      } else if (route.type === 'article') {
+        const match = data.writing.find((item) => item.id === route.id);
+        if (match) {
+          setActiveProjectId(null);
+          setResumeOpen(false);
+          setActiveArticle(match);
+        }
+      }
+    };
+
+    applyHashRoute();
+    window.addEventListener('hashchange', applyHashRoute);
+    return () => window.removeEventListener('hashchange', applyHashRoute);
+  }, [data.projects, data.writing]);
+
+  // Scroll-spy for top bar active section highlight
+  useEffect(() => {
+    const sectionIds = ['work', 'about', 'experience', 'writing', 'contact'];
+    const handleScroll = () => {
+      const scrollMarker = window.scrollY + 180;
+      let current = '';
+      for (const id of sectionIds) {
+        const element = document.getElementById(id);
+        if (element && element.offsetTop <= scrollMarker) {
+          current = id === 'contact' ? '' : id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const clearModalHashIfNeeded = () => {
+    const route = parseHashRoute(window.location.hash);
+    if (route) {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+    }
+  };
+
+  const handleOpenProject = (id: string) => {
+    setActiveProjectId(id);
+    window.history.replaceState(null, '', buildShareHash('project', id));
+  };
+
+  const handleCloseProject = () => {
+    setActiveProjectId(null);
+    clearModalHashIfNeeded();
+  };
+
+  const handleOpenArticle = (article: WritingArticle) => {
+    setActiveArticle(article);
+    window.history.replaceState(null, '', buildShareHash('article', article.id));
+  };
+
+  const handleCloseArticle = () => {
+    setActiveArticle(null);
+    clearModalHashIfNeeded();
+  };
+
+  const handleOpenResume = () => {
+    setResumeOpen(true);
+    window.history.replaceState(null, '', '#resume');
+  };
+
+  const handleCloseResume = () => {
+    setResumeOpen(false);
+    clearModalHashIfNeeded();
+  };
 
   const handleSaveData = (next: PortfolioData) => {
     setData(next);
@@ -138,13 +231,14 @@ export default function App() {
     const list = filteredProjects.length > 0 ? filteredProjects : data.projects;
     const nextId = getAdjacentProjectId(list, activeProjectId, direction);
     if (nextId) {
-      setActiveProjectId(nextId);
+      handleOpenProject(nextId);
     }
   };
 
   return (
     <div id="top" className="min-h-screen bg-[#FAFAFA] text-[#111111]">
-      <Header ownerName={data.profile.name} />
+      <div id="portfolio-page-content">
+        <Header ownerName={data.profile.name} activeSection={activeSection} />
 
       <main>
         {/* Split-Screen Editorial Hero */}
@@ -176,7 +270,7 @@ export default function App() {
                 </a>
                 <button
                   type="button"
-                  onClick={() => setResumeOpen(true)}
+                  onClick={handleOpenResume}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#E4E4E7] bg-white px-4 py-2.5 text-sm font-medium text-[#111111] whitespace-nowrap transition-colors duration-150 hover:bg-[#F4F4F5] sm:px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
                 >
                   <FileText className="h-4 w-4" aria-hidden="true" />
@@ -257,7 +351,7 @@ export default function App() {
             setSearchQuery('');
             setSortBy('featured');
           }}
-          onSelectProject={(id) => setActiveProjectId(id)}
+          onSelectProject={handleOpenProject}
         />
 
         {/* About & Experience Spread */}
@@ -304,7 +398,7 @@ export default function App() {
                   <p className="text-xs font-medium text-[#2563EB]">Experience</p>
                   <button
                     type="button"
-                    onClick={() => setResumeOpen(true)}
+                    onClick={handleOpenResume}
                     className="inline-flex items-center gap-1 text-xs font-medium text-[#111111] hover:text-[#2563EB] hover:underline underline-offset-4"
                   >
                     Full Resume
@@ -370,7 +464,7 @@ export default function App() {
                 >
                   <button
                     type="button"
-                    onClick={() => setActiveArticle(article)}
+                    onClick={() => handleOpenArticle(article)}
                     className="flex h-full flex-col text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2563EB]"
                   >
                     <p className="text-xs text-[#52525B]">
@@ -441,25 +535,26 @@ export default function App() {
           </div>
         </div>
       </footer>
+      </div>
 
       <ProjectModal
         project={activeProject}
         totalCount={filteredProjects.length}
         currentIndex={activeProjectIndex >= 0 ? activeProjectIndex : 0}
-        onClose={() => setActiveProjectId(null)}
+        onClose={handleCloseProject}
         onNavigate={handleNavigateProject}
       />
 
       <WritingModal
         article={activeArticle}
         authorName={data.profile.name}
-        onClose={() => setActiveArticle(null)}
+        onClose={handleCloseArticle}
       />
 
       <ResumeModal
         open={resumeOpen}
         data={data}
-        onClose={() => setResumeOpen(false)}
+        onClose={handleCloseResume}
       />
 
       <DeployGuideModal

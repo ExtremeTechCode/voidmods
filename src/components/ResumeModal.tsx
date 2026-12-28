@@ -15,6 +15,7 @@ export function ResumeModal({ open, data, onClose }: ResumeModalProps) {
     }
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('printing-resume');
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -24,6 +25,7 @@ export function ResumeModal({ open, data, onClose }: ResumeModalProps) {
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.classList.remove('printing-resume');
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [open, onClose]);
@@ -34,7 +36,7 @@ export function ResumeModal({ open, data, onClose }: ResumeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/60 p-4 sm:p-6 backdrop-blur-xs"
+      className="resume-print-overlay fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/60 p-4 sm:p-6 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="resume-modal-title"
@@ -44,7 +46,7 @@ export function ResumeModal({ open, data, onClose }: ResumeModalProps) {
         }
       }}
     >
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white shadow-2xl">
+      <div className="resume-print-sheet flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white shadow-2xl">
         <div className="no-print flex items-center justify-between gap-4 border-b border-[#E4E4E7] px-6 py-4">
           <h2 id="resume-modal-title" className="text-sm font-semibold text-[#111111]">
             Curriculum Vitae

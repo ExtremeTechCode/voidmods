@@ -54,9 +54,33 @@
 }
 
 @media print {
+  body {
+    background: #ffffff !important;
+  }
+
   header,
   footer,
   .no-print {
     display: none !important;
+  }
+
+  body.printing-resume #portfolio-page-content {
+    display: none !important;
+  }
+
+  body.printing-resume .resume-print-overlay {
+    position: static !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+
+  body.printing-resume .resume-print-sheet {
+    max-height: none !important;
+    max-width: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
   }
 }
